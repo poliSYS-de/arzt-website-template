@@ -16,12 +16,14 @@
 
 import { readFileSync } from "fs";
 import { resolve } from "path";
+import { realpathSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 // ---------------------------------------------------------------------------
 // Domain ermitteln
 // ---------------------------------------------------------------------------
 
-function getSiteUrl() {
+export function getSiteUrl() {
   // 1. Env-Variable (hoechste Prioritaet — fuer CI)
   if (process.env.SITE_URL) {
     return process.env.SITE_URL.replace(/\/+$/, "");
@@ -85,7 +87,7 @@ async function fetchWithTimeout(url, timeoutMs = 10_000) {
 // Interne Links extrahieren
 // ---------------------------------------------------------------------------
 
-function extractInternalLinks(html, baseUrl) {
+export function extractInternalLinks(html, baseUrl) {
   const links = new Set();
   const regex = /href=["']([^"'#]+?)["']/g;
   let match;
@@ -182,4 +184,7 @@ async function main() {
   console.log("Alle Links OK.");
 }
 
-main();
+// Nur beim direkten Aufruf crawlen, nicht beim Import (Tests).
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+  main();
+}
