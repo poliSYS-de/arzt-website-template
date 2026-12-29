@@ -9,7 +9,7 @@ const schwerpunkte = (await getCollection('schwerpunkte')).sort(
 ---
 
 <Layout
-  title={`${siteConfig.owner.name} — ${siteConfig.owner.role} in ${siteConfig.owner.location}`}
+  title={`${siteConfig.owner.name} - ${siteConfig.owner.role} in ${siteConfig.owner.location}`}
   description={siteConfig.seo.defaultDescription}
 >
   <!-- Hero Section -->
@@ -22,7 +22,7 @@ const schwerpunkte = (await getCollection('schwerpunkte')).sort(
             {siteConfig.owner.name}
           </h1>
           <p class="text-lg text-gray-muted mb-3 font-medium">
-            {siteConfig.branding.tagline.split(' — ')[1] || siteConfig.branding.tagline}
+            {siteConfig.branding.tagline.split(' - ')[1] || siteConfig.branding.tagline}
           </p>
           <p class="text-lg text-gray-muted max-w-2xl mb-10">
             {siteConfig.seo.defaultDescription}
@@ -36,7 +36,7 @@ const schwerpunkte = (await getCollection('schwerpunkte')).sort(
           <div class="w-full aspect-[3/4] rounded-2xl bg-gray-100 flex items-center justify-center overflow-hidden">
             <img
               src="/images/portrait.webp"
-              alt={`${siteConfig.owner.name} — ${siteConfig.owner.role}`}
+              alt={`${siteConfig.owner.name} - ${siteConfig.owner.role}`}
               class="w-full h-full object-cover rounded-2xl"
               loading="eager"
             />

@@ -1,11 +1,11 @@
 export const siteConfig = {
-  // Basis — HIER ANPASSEN
+  // Basis - HIER ANPASSEN
   name: "Dr. Mustermann",
   domain: "https://beispiel-arzt.de",
   language: "de",
   locale: "de_DE",
 
-  // Inhaber — HIER ANPASSEN
+  // Inhaber - HIER ANPASSEN
   owner: {
     name: "Dr. med. Max Mustermann",
     role: "Facharzt für Allgemeinmedizin",
@@ -14,9 +14,9 @@ export const siteConfig = {
     phone: "",
   },
 
-  // Branding — HIER ANPASSEN
+  // Branding - HIER ANPASSEN
   branding: {
-    tagline: "Facharzt für Allgemeinmedizin — Ganzheitlich. Individuell. Auf Augenhöhe.",
+    tagline: "Facharzt für Allgemeinmedizin - Ganzheitlich. Individuell. Auf Augenhöhe.",
     logo: {
       type: "text" as const,
       value: "Dr. Mustermann",
@@ -51,10 +51,10 @@ export const siteConfig = {
     ],
   },
 
-  // Social Links — HIER ANPASSEN (leere URLs werden ausgeblendet)
+  // Social Links - HIER ANPASSEN (leere URLs werden ausgeblendet)
   social: [] as { platform: string; url: string; label: string }[],
 
-  // SEO Cross-Links (arztbesuche.de Backlinks — IMMER dabei)
+  // SEO Cross-Links (arztbesuche.de Backlinks - IMMER dabei)
   crossLinks: {
     arztbesuche: {
       url: "https://arztbesuche.de/hausbesuch-arzt-berlin/",
@@ -63,17 +63,17 @@ export const siteConfig = {
     profilUrl: "",
   },
 
-  // SEO Defaults — HIER ANPASSEN
+  // SEO Defaults - HIER ANPASSEN
   seo: {
-    defaultDescription: "Dr. med. Max Mustermann — Facharzt für Allgemeinmedizin in Berlin. Ganzheitliche Versorgung, Akupunktur und Schmerztherapie.",
+    defaultDescription: "Dr. med. Max Mustermann - Facharzt für Allgemeinmedizin in Berlin. Ganzheitliche Versorgung, Akupunktur und Schmerztherapie.",
     defaultOgImage: "/images/og-default.webp",
     author: "Dr. med. Max Mustermann",
     themeColor: "#2B6CB0",
   },
 
-  // OG Image Generator — HIER ANPASSEN
+  // OG Image Generator - HIER ANPASSEN
   og: {
-    portrait: "/images/portrait.webp", // Optional — leerer String = kein Portrait im OG Image
+    portrait: "/images/portrait.webp", // Optional - leerer String = kein Portrait im OG Image
   },
 
   // Features

@@ -9,7 +9,7 @@ const schwerpunkte = (await getCollection('schwerpunkte')).sort(
 ---
 
 <Layout
-  title={`Behandlungsschwerpunkte — ${siteConfig.owner.name}`}
+  title={`Behandlungsschwerpunkte - ${siteConfig.owner.name}`}
   description={`Meine Behandlungsschwerpunkte: ${schwerpunkte.map(s => s.data.title).join(', ')}.`}
 >
   <!-- Hero -->
@@ -20,7 +20,7 @@ const schwerpunkte = (await getCollection('schwerpunkte')).sort(
         Meine <span class="text-accent">Schwerpunkte</span>
       </h1>
       <p class="text-lg text-gray-muted max-w-2xl">
-        Ein breites Spektrum der allgemeinmedizinischen Versorgung —
+        Ein breites Spektrum der allgemeinmedizinischen Versorgung -
         immer mit dem Ziel, Sie als ganzen Menschen zu betreuen.
       </p>
     </div>

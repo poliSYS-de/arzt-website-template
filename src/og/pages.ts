@@ -54,12 +54,12 @@ export async function getOgPages(
     {
       slug: "ueber-mich",
       title: "Über mich",
-      description: `${siteConfig.owner.name} — ${siteConfig.owner.role}`,
+      description: `${siteConfig.owner.name} - ${siteConfig.owner.role}`,
     },
     {
       slug: "kontakt",
       title: "Kontakt",
-      description: `${siteConfig.owner.name} — ${siteConfig.owner.role} in ${siteConfig.owner.location}`,
+      description: `${siteConfig.owner.name} - ${siteConfig.owner.role} in ${siteConfig.owner.location}`,
     },
     {
       slug: "schwerpunkte",
