@@ -1,0 +1,114 @@
+# gitleaks v8.30.1. Ergänzt die Standardregeln um deutsche Passwort-Zeilen in Markdown,
+# Tabellen, Befehle, Adressen mit Zugang und Hashes. Keine Beispielwerte in diese Datei.
+title = "poliSYS Zugangsdaten"
+minVersion = "v8.25.0"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "de-passwort-zeile"
+description = "Passwort hinter Bezeichner (Text, Tabelle, Fettdruck, Code)"
+regex = '''(?i)(?:passwort|kennwort|password|passwd|passphrase|\bpwd|_pwd|\bpw\b|_pass\b)[\w\-]{0,30}(?:[ \t]+für[ \t]+[\w@.\-]{1,30})?(?:[ \t]*\([^)\n]{0,40}\))?["'`\]\*_ \t]{0,8}(?:=>|:=|:|=|\||[ \t]ist[ \t]|[ \t]lautet[ \t])[ \t"'`\*_]{0,8}([^\s"'`|,;]{6,120})'''
+secretGroup = 1
+keywords = ["passwort", "kennwort", "password", "passwd", "passphrase", "pwd", "pw", "_pass"]
+
+[[rules.allowlists]]
+description = "Wörter, Variablen, Pfade, Platzhalter"
+regexes = [
+  '''^[A-Za-zÄÖÜäöüß\-]+[.:!?)\]]*$''',
+  '''^[A-Z0-9_]+[),.]*$''',
+  '''^(?:\$\{?[A-Za-z_(]|\{\{|<|\[|%|\.\.\.|\*{3,})''',
+  '''^(?:process\.|import\.|os\.|env|config\.|this\.|self\.|req\.|request\.|data\.|form\.|body\.|user\.|secrets\.|vars\.|\$[a-z_])''',
+  '''^(?:\.{0,2}/|~/|https?:)''',
+  '''[({]\)?;?$''',
+  '''\$[({]''',
+  '''(?i)^(?:change.?me|placeholder|example|beispiel|x{4,})''',
+]
+
+[[rules]]
+id = "de-passwort-folgezeile"
+description = "Passwort in der nächsten Zeile oder im Codeblock"
+regex = '''(?i)(?:passwort|kennwort|password)[^\n]{0,30}:[ \t\*]*\r?\n(?:[ \t]*\r?\n)?(?:[ \t]*```[a-z]*\r?\n)?[ \t]*[`\*]*([^\s`|\*:="'<>(){}\[\]]{8,120})[`\*]*[ \t]*(?:\r?\n|$)'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["passwort", "kennwort", "password"]
+
+[[rules.allowlists]]
+regexes = ['''^[A-Za-zÄÖÜäöüß\-]+[.!?]*$''', '''^[A-Z0-9_]+$''', '''^(?:\$|\.{0,2}/|https?)''']
+
+[[rules]]
+id = "de-passwort-tabelle"
+description = "Passwort in einer Tabellenspalte unter passender Überschrift"
+regex = '''(?i)\|[^\n]*(?:passwort|kennwort|password)[^\n]*\|[ \t]*\r?\n\|[ \t:\-|]+\|[ \t]*\r?\n(?:\|[^\n]*\r?\n){0,15}?\|(?:[^\n|]*\|)*?[ \t]*[`*]*((?:[A-Za-z_.\-]*[0-9][^\s|`*]*[!#$%^&+=?~][^\s|`*]*|[A-Za-z0-9_.\-]*[!#$%^&+=?~][^\s|`*]*[0-9][^\s|`*]*))[`*]*[ \t]*\|'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["passwort", "kennwort", "password"]
+
+[[rules]]
+id = "url-mit-zugang"
+description = "Adresse mit Name und Passwort"
+regex = '''(?i)\b[a-z][a-z0-9+.\-]{1,20}://[^\s/:@'"`<>]*:([^\s/@'"`<>]{4,200})@[a-z0-9.\-\[\$\{]+'''
+secretGroup = 1
+keywords = ["://"]
+
+[[rules.allowlists]]
+description = "Variablen und Platzhalter"
+regexes = [
+  '''^(?:\$|\{|%|\*+$|\.\.\.)''',
+  '''(?i)^(?:pass|password|passwort|secret|token|pwd|change.?me|placeholder|example|x{3,})$''',
+]
+
+[[rules]]
+id = "cli-passwort"
+description = "Passwort in Befehl oder SQL"
+regex = '''(?i)(?:sshpass[ \t]+-p[ \t]*|SSHPASS=|\bmysql(?:dump)?\b[^\n|;]{0,120}?[ \t]-p|--(?:password|admin_password|dbpass|user_pass)[= ]|\bcurl\b[^\n]{0,120}?[ \t](?:-u|--user)[ \t]+["']?[^\s:"']+:|IDENTIFIED BY[ \t]+|requirepass[ \t]+)["']?([^\s"'`$<{]{6,120})'''
+secretGroup = 1
+keywords = ["sshpass", "mysql", "--password", "--admin_password", "--dbpass", "--user_pass", "curl", "identified by", "requirepass"]
+
+[[rules]]
+id = "de-login-paar"
+description = "Zugang als Name / Wert"
+regex = '''(?i)\b(?:login|zugang|zugangsdaten|basic[ \-]auth)\b[^\n]{0,30}?[\w.@+\-]{3,}[ \t]+/[ \t]+[`\*]*([^\s`\*|/]{8,60})'''
+secretGroup = 1
+entropy = 2.5
+keywords = ["login", "zugang", "basic auth", "basic-auth"]
+
+[[rules.allowlists]]
+regexes = ['''^[A-Za-zÄÖÜäöüß\-]+[.:!?)]*$''', '''^(?:\$|<|\.{0,2}/|https?)''']
+
+[[rules]]
+id = "passwort-hash"
+description = "bcrypt- oder argon2-Hash"
+regex = '''(\\?\$2[abxy]\\?\$\d\d\\?\$[./A-Za-z0-9]{53}|\$argon2(?:id|i|d)\$[A-Za-z0-9$=,+/.\-]{30,})'''
+secretGroup = 1
+keywords = ["$2", "\\$2", "$argon2"]
+
+[[rules]]
+id = "token-in-url"
+description = "Zugangs-Token als URL-Parameter"
+regex = '''(?i)[?&](?:t|token|secret|api_?key|key|access_token|preview|preview_secret)=([A-Za-z0-9_\-.%]{16,200})'''
+secretGroup = 1
+entropy = 3.2
+keywords = ["?t=", "&t=", "token=", "secret=", "key=", "preview="]
+
+[[rules]]
+id = "benanntes-geheimnis"
+description = "GROSS_GESCHRIEBENE Variable mit festem Wert"
+regex = '''\b[A-Z][A-Z0-9_]*(?:_TOKEN|_SECRET|_API_KEY|_KEY|_SALT|_PASSWORD|_PASS)(?::-|[ \t]*[:=][ \t]*)["'`]?([A-Za-z0-9+/_\-.!@#%^&*~=]{12,200})'''
+secretGroup = 1
+entropy = 3.0
+keywords = ["_token", "_secret", "_key", "_salt", "_password", "_pass"]
+
+[[rules.allowlists]]
+regexes = ['''^[A-Z0-9_]+$''', '''^(?:process\.|import\.|os\.|env\.|secrets\.|vars\.|config\.|\.{0,2}/|https?)''', '''(?i)^(?:change.?me|placeholder|example|x{4,})''',
+  # Testwerte: "test", "dummy" oder "beispiel" als eigenes Wortglied, dazu die öffentlichen Turnstile-Testschlüssel.
+  '''(?i)(?:^|[\-_.])(?:test|dummy|beispiel|kein-geheimnis)(?:[\-_.]|$)''', '''^[123]x0{10,}[A-F]{2}$''']
+
+[[rules]]
+id = "verbotene-datei"
+description = "Geheimnis-Datei darf nicht ins Repo"
+path = '''(?i)(?:(?:^|/)(?:secrets|local-only)/|(?:^|/)\.env(?:\.[\w\-]+)*$|\.(?:pem|p12|pfx|key)$|(?:^|/)id_(?:rsa|ed25519|ecdsa)[^/]*$|(?:^|/)SECRETS\.md$|(?:^|/)[\w\-]*(?:oauth-client|client_secret|token)[\w\-]*\.json$)'''
+
+[[rules.allowlists]]
+paths = ['''(?i)\.example$''', '''(?i)\.pub$''', '''(?i)(?:^|/)design-?tokens?[\w\-]*\.json$''']
