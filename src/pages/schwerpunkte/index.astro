@@ -31,7 +31,7 @@ const schwerpunkte = (await getCollection('schwerpunkte')).sort(
     <div class="container-wide">
       <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
         {schwerpunkte.map((sp) => (
-          <a href={`/schwerpunkte/${sp.slug}/`} class="group block">
+          <a href={`/schwerpunkte/${sp.id}/`} class="group block">
             <div class="rounded-2xl overflow-hidden bg-gray-100 aspect-[4/3] mb-4">
               <img
                 src={sp.data.image}

@@ -14,17 +14,26 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.2.1",
-    "@astrojs/tailwind": "^5.1.0",
+    "@astrojs/sitemap": "^3.7.3",
     "@tailwindcss/typography": "^0.5.19",
-    "astro": "^4.16.0",
-    "satori": "^0.19.2",
+    "astro": "^7.4.7",
+    "satori": "^0.33.5",
     "tailwindcss": "^3.4.0"
   },
   "devDependencies": {
+    "autoprefixer": "^10.5.0",
     "png-to-ico": "^3.0.1",
-    "sharp": "^0.34.5",
+    "postcss": "^8.5.23",
+    "sharp": "^0.35.5",
     "tsx": "^4.23.18",
     "vitest": "^4.1.12"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "overrides": {
+    "satori": {
+      "fflate": "0.7.5"
+    }
   }
 }
