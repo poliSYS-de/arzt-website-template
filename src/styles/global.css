@@ -127,3 +127,10 @@
     text-wrap: balance;
   }
 }
+
+/* Offenes mobiles Menü auf niedrigen Fenstern scrollbar (WCAG 1.4.10) */
+header:has(#mobile-menu:not(.hidden)) {
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
