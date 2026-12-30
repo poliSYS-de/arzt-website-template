@@ -80,3 +80,12 @@ describe('mobiles Menü', () => {
     )
   })
 })
+
+describe('Kontakt-Eintrag im mobilen Menü', () => {
+  it('bekommt keine graue oder dunkle Schriftfarbe neben dem blauen Knopf', () => {
+    const navigation = fs.readFileSync('src/components/Navigation.astro', 'utf-8')
+    const mobil = navigation.slice(navigation.indexOf('id="mobile-menu"'), navigation.indexOf('</header>'))
+    // Die Knopf-Klasse steht in einem eigenen Zweig, die Textfarben nur im anderen
+    expect(mobil).toMatch(/item\.isCTA\s*\?\s*'btn-primary text-center mt-2'\s*:/)
+  })
+})

@@ -82,10 +82,11 @@ const isActive = (href: string) => {
             href={item.href}
             class:list={[
               'px-4 py-3 rounded-lg font-medium transition-colors',
-              isActive(item.href)
-                ? 'bg-gray-100 text-dark'
-                : 'text-gray-muted hover:bg-gray-50',
-              item.isCTA && 'btn-primary text-center mt-2'
+              item.isCTA
+                ? 'btn-primary text-center mt-2'
+                : isActive(item.href)
+                  ? 'bg-gray-100 text-dark'
+                  : 'text-gray-muted hover:bg-gray-50'
             ]}
           >
             {item.name}
