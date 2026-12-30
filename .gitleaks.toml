@@ -9,9 +9,9 @@ useDefault = true
 [[rules]]
 id = "de-passwort-zeile"
 description = "Passwort hinter Bezeichner (Text, Tabelle, Fettdruck, Code)"
-regex = '''(?i)(?:passwort|kennwort|password|passwd|passphrase|\bpwd|_pwd|\bpw\b|_pass\b)[\w\-]{0,30}(?:[ \t]+für[ \t]+[\w@.\-]{1,30})?(?:[ \t]*\([^)\n]{0,40}\))?["'`\]\*_ \t]{0,8}(?:=>|:=|:|=|\||[ \t]ist[ \t]|[ \t]lautet[ \t])[ \t"'`\*_]{0,8}([^\s"'`|,;]{6,120})'''
+regex = '''(?i)(?:passwort|passwörter|kennwort|password|passwd|passphrase|\bpwd|_pwd|\bpw\b|_pass\b)[\w\-]{0,30}(?:[ \t]+für[ \t]+[\w@.\-]{1,30})?(?:[ \t]*\([^)\n]{0,40}\))?["'`\]\*_ \t]{0,8}(?:=>|:=|:|=|\||[ \t][\-\x{2013}\x{2014}][ \t]|[ \t]ist[ \t]|[ \t]lautet[ \t])[ \t"'`\*_]{0,8}([^\s"'`|,;]{6,120})'''
 secretGroup = 1
-keywords = ["passwort", "kennwort", "password", "passwd", "passphrase", "pwd", "pw", "_pass"]
+keywords = ["passwort", "passwörter", "kennwort", "password", "passwd", "passphrase", "pwd", "pw", "_pass"]
 
 [[rules.allowlists]]
 description = "Wörter, Variablen, Pfade, Platzhalter"
@@ -19,7 +19,7 @@ regexes = [
   '''^[A-Za-zÄÖÜäöüß\-]+[.:!?)\]]*$''',
   '''^[A-Z0-9_]+[),.]*$''',
   '''^(?:\$\{?[A-Za-z_(]|\{\{|<|\[|%|\.\.\.|\*{3,})''',
-  '''^(?:process\.|import\.|os\.|env|config\.|this\.|self\.|req\.|request\.|data\.|form\.|body\.|user\.|secrets\.|vars\.|\$[a-z_])''',
+  '''^(?:process\.|import\.|os\.|env\.|config\.|this\.|self\.|req\.|request\.|data\.|form\.|body\.|user\.|secrets\.|vars\.|\$[a-z_])''',
   '''^(?:\.{0,2}/|~/|https?:)''',
   '''[({]\)?;?$''',
   '''\$[({]''',
@@ -57,6 +57,36 @@ description = "Variablen und Platzhalter"
 regexes = [
   '''^(?:\$|\{|%|\*+$|\.\.\.)''',
   '''(?i)^(?:pass|password|passwort|secret|token|pwd|change.?me|placeholder|example|x{3,})$''',
+]
+
+[[rules]]
+id = "php-define-passwort"
+description = "PHP define() mit festem Zugangswert"
+regex = '''(?i)\bdefine[ \t]*\([ \t]*['"][A-Z0-9_]*(?:PASSWORD|PASSWD|PASSWORT|_PASS|_PWD|SECRET|_KEY|_SALT|TOKEN)['"][ \t]*,[ \t]*['"]([^'"\n]{6,200})['"]'''
+secretGroup = 1
+keywords = ["define"]
+
+[[rules.allowlists]]
+description = "Platzhalter"
+regexes = [
+  '''^(?:\$|\{|<|%|\*+$|\.\.\.)''',
+  '''(?i)^(?:put your unique phrase here|password|passwort|secret|change.?me|placeholder|example|x{3,})''',
+]
+
+[[rules]]
+id = "bearer-token"
+description = "Fester Wert hinter Bearer"
+regex = '''(?i)\bbearer[ \t]+([A-Za-z0-9_\-.~+/=]{16,})'''
+secretGroup = 1
+entropy = 3.2
+keywords = ["bearer"]
+
+[[rules.allowlists]]
+description = "Wörter, Namen, Testwerte"
+regexes = [
+  '''^[A-Za-zÄÖÜäöüß\-]+[.]*$''',
+  '''^[A-Z0-9_]+$''',
+  '''(?i)(?:^|[\-_.])(?:test|dummy|beispiel|example)(?:[\-_.]|$)''',
 ]
 
 [[rules]]
@@ -108,7 +138,7 @@ regexes = ['''^[A-Z0-9_]+$''', '''^(?:process\.|import\.|os\.|env\.|secrets\.|va
 [[rules]]
 id = "verbotene-datei"
 description = "Geheimnis-Datei darf nicht ins Repo"
-path = '''(?i)(?:(?:^|/)(?:secrets|local-only)/|(?:^|/)\.env(?:\.[\w\-]+)*$|\.(?:pem|p12|pfx|key)$|(?:^|/)id_(?:rsa|ed25519|ecdsa)[^/]*$|(?:^|/)SECRETS\.md$|(?:^|/)[\w\-]*(?:oauth-client|client_secret|token)[\w\-]*\.json$)'''
+path = '''(?i)(?:(?:^|/)(?:secrets|local-only)/|(?:^|/)\.env(?:\.[\w\-]+)*$|\.(?:pem|p12|pfx|key)$|(?:^|/)id_(?:rsa|ed25519|ecdsa)[^/]*$|(?:^|/)(?-i:SECRETS\.md)$|(?:^|/)[\w\-]*(?:oauth-client|client_secret|token)[\w\-]*\.json$)'''
 
 [[rules.allowlists]]
 paths = ['''(?i)\.example$''', '''(?i)\.pub$''', '''(?i)(?:^|/)design-?tokens?[\w\-]*\.json$''']

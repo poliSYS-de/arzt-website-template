@@ -6,13 +6,21 @@ name: zugangsdaten
 on:
   pull_request:
   push:
-    branches: [main, master]
+    # Zweige, die ausgeliefert werden oder Sammelstand sind. Andere Zweige prüft ihr PR.
+    branches: [main, master, cloudflare-preview, dev, staging]
 
 permissions:
   contents: read
 
+# Nur ältere PR-Läufe werden abgebrochen, sie prüfen ohnehin Basis bis Kopf. Push-Läufe nie,
+# sonst blieben Commits ungeprüft.
+concurrency:
+  group: zugangsdaten-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   gitleaks:
+    if: ${{ !github.event.deleted }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -27,7 +35,7 @@ jobs:
           SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
         run: |
           set -euo pipefail
-          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
+          curl -fsSL --retry 3 --retry-delay 5 --retry-all-errors -o "$RUNNER_TEMP/gitleaks.tar.gz" \
             "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
           echo "${SHA256}  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
@@ -46,9 +54,29 @@ jobs:
             "$RUNNER_TEMP/gitleaks" git "$repo" --log-opts="$opt $bereich" \
               --config "$GITHUB_WORKSPACE/.gitleaks.toml" --redact=100 --no-banner --no-color \
               --report-format json --report-path "$bericht" || rc=$?
-            jq -r '.[] | "\(.File):\(.StartLine) \(.RuleID) \(.Commit[0:8])" | gsub("[\r\n]"; " ")' \
-              "$bericht" || return 2
+            # Fester Vorsatz und kein "##[": Ein Dateiname darf kein Workflow-Kommando auslösen.
+            jq -r '.[] | "Fund: \(.File):\(.StartLine) \(.RuleID) \(.Commit[0:8])"
+              | gsub("[\r\n]"; " ") | gsub("##\\["; "## [")' "$bericht" || return 2
             return "$rc"
+          }
+          melde() {
+            echo "::warning title=Zugangsdaten-Prüfung::$1"
+            echo "**WARNUNG:** $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          }
+          # Warnt (nie rot), wenn der Bereich die Prüfung selbst verändert: hinweise <Repo> <Bereich>
+          hinweise() {
+            local repo="$1" bereich="$2" liste diff
+            liste="$(mktemp)"; diff="$(mktemp)"
+            git -C "$repo" log --no-renames --diff-merges=remerge --name-only --format= "$bereich" -- \
+              .gitleaks.toml .gitleaksignore .github/workflows/zugangsdaten.yml > "$liste" || return 2
+            git -C "$repo" log -p --text --no-renames --no-ext-diff --no-textconv --diff-merges=remerge \
+              --format= "$bereich" -- . ':(exclude).github/workflows/zugangsdaten.yml' > "$diff" || return 2
+            if grep -q . "$liste"; then
+              melde "Diese Änderung verändert die Prüfung selbst (toml, ignore-Datei oder Workflow). Bitte im Diff ansehen."
+            fi
+            if grep -q '^+.*gitleaks:allow' "$diff"; then
+              melde "Neue Zeile mit gitleaks:allow, sie schaltet die Prüfung für diese Zeile ab. Bitte Grund ansehen."
+            fi
           }
           SKRIPT
 
@@ -69,6 +97,11 @@ jobs:
             jq -e --arg f "$1" 'any(.[]; .File == $f or .File == "b/" + $f)' "$bericht" > /dev/null \
               || fehler "nicht erkannt: $1"
             echo "erkannt: $1"
+          }
+          regel() {
+            jq -e --arg f "$1" --arg r "$2" 'any(.[]; .File == $f and .RuleID == $r)' "$bericht" > /dev/null \
+              || fehler "nicht erkannt: $1 durch $2"
+            echo "erkannt: ${1//##/#} ($2)"
           }
           ohne_werte() { ! grep -qF -f "$werte" "$aus" "$bericht" || fehler "eine Ausgabe enthält einen Wert"; }
           dateien="passwort.md tabelle.md hash.sql schluessel.txt url.txt token.sh"
@@ -127,6 +160,51 @@ jobs:
           test "$rc" -eq 1 || fehler "Konfliktlösung endete mit $rc"
           gefunden merge.md
           ohne_werte
+
+          echo "-- weitere Formen und verbotene Dateien, muss rot sein"
+          strich="Dd4!$(zufall 16)"; printf '%s - %s\n' 'Passwort' "$strich" > "$t/strich.md"
+          mehr="Ee5!$(zufall 16)";   printf '%s: %s\n' 'Passwörter' "$mehr" > "$t/mehrzahl.md"
+          def="Ff6!$(zufall 16)";    printf "define('%s', '%s');\n" 'DB_PASSWORD' "$def" > "$t/wp-config.php"
+          traeger="$(zufall 40)";    printf 'Authorization: %s %s\n' Bearer "$traeger" > "$t/kopfzeile.txt"
+          boese='::error::probe##[warning]probe.md'
+          name="Gg7!$(zufall 16)";   printf '%s: %s\n' 'Passwort' "$name" > "$t/$boese"
+          mkdir -p "$t/docs/agent-bau"
+          printf 'Regeln zum Umgang mit Geheimnissen.\n' > "$t/docs/agent-bau/secrets.md"
+          printf 'DEBUG=1\n' > "$t/.env.prod"
+          printf 'nur Ablageorte\n' > "$t/SECRETS.md"
+          printf '%s\n' "$strich" "$mehr" "$def" "$traeger" "$name" >> "$werte"
+          n="$(stand formen)"
+          rc=0; pruefen "$t" "$m..$n" > "$aus" 2>&1 || rc=$?
+          cat "$aus"
+          test "$rc" -eq 1 || fehler "weitere Formen endeten mit $rc"
+          regel strich.md de-passwort-zeile
+          regel mehrzahl.md de-passwort-zeile
+          regel wp-config.php php-define-passwort
+          regel kopfzeile.txt bearer-token
+          regel "$boese" de-passwort-zeile
+          regel .env.prod verbotene-datei
+          regel SECRETS.md verbotene-datei
+          jq -e 'all(.[]; .File != "docs/agent-bau/secrets.md")' "$bericht" > /dev/null \
+            || fehler "Fehlalarm bei docs/agent-bau/secrets.md"
+          if grep -q -e '^::' -e '##\[' "$aus"; then fehler "Dateiname löst ein Workflow-Kommando aus"; fi
+          ohne_werte
+
+          echo "-- Warnungen, wenn eine Änderung die Prüfung abschaltet"
+          zusammenfassung="$ablage/zusammenfassung"
+          GITHUB_STEP_SUMMARY="$zusammenfassung" hinweise "$t" "$m..$n" > "$aus"
+          if grep -q . "$aus"; then fehler "Warnung ohne Anlass"; fi
+          printf '# leer\n' > "$t/.gitleaks.toml"
+          n2="$(stand toml)"
+          printf '# leer\n' > "$t/.gitleaksignore"
+          n3="$(stand ignore)"
+          printf 'x = 1 # %s\n' 'gitleaks:allow' > "$t/erlaubt.txt"
+          n4="$(stand allow)"
+          for bereich in "$n..$n2" "$n2..$n3" "$n3..$n4"; do
+            GITHUB_STEP_SUMMARY="$zusammenfassung" hinweise "$t" "$bereich" > "$aus"
+            test "$(grep -c '^::warning ' "$aus")" -eq 1 || fehler "Warnung fehlt für $bereich"
+          done
+          test "$(grep -c 'WARNUNG' "$zusammenfassung")" -eq 3 || fehler "Zusammenfassung unvollständig"
+          echo "erkannt: toml, ignore-Datei, gitleaks:allow"
           echo "Selbsttest bestanden"
 
       - name: Neue Commits prüfen
@@ -151,6 +229,8 @@ jobs:
             bereich="$BEFORE..$GITHUB_SHA"
           elif [ "$GITHUB_REF_NAME" != "$DEFAULT_BRANCH" ]; then
             bereich="origin/$DEFAULT_BRANCH..$GITHUB_SHA"
+            # Neuer Zweig ohne eigene Commits (etwa staging frisch von main): nichts zu prüfen.
+            if [ "$(git rev-list --count "$bereich")" -eq 0 ]; then echo "Keine neuen Commits"; exit 0; fi
           else
             echo "::warning::Vorheriger Stand unbekannt (erster Push oder force-push), prüfe die ganze Historie"
             bereich="$GITHUB_SHA"
@@ -158,4 +238,5 @@ jobs:
           anzahl="$(git rev-list --count "$bereich")"
           echo "Bereich $bereich, $anzahl Commits"
           test "$anzahl" -gt 0 || { echo "::error::leerer Bereich"; exit 1; }
+          hinweise . "$bereich"
           pruefen . "$bereich"
