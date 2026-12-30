@@ -7,33 +7,8 @@ import { siteConfig } from "../site.config";
 const WIDTH = 1200;
 const HEIGHT = 630;
 
-let fontCache: ArrayBuffer | null = null;
-
-async function loadFont(): Promise<ArrayBuffer> {
-  if (fontCache) return fontCache;
-
-  // Try local TTF/OTF first (if user added one)
-  const localTtf = path.resolve("public/fonts/inter-700.ttf");
-  if (fs.existsSync(localTtf)) {
-    fontCache = fs.readFileSync(localTtf).buffer as ArrayBuffer;
-    return fontCache;
-  }
-
-  // Fetch Inter Bold from Google Fonts API
-  const resp = await fetch(
-    "https://fonts.googleapis.com/css2?family=Inter:wght@700&display=swap",
-    { headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" } }
-  );
-  const css = await resp.text();
-
-  // Extract TTF/WOFF URL from CSS (Google returns TTF for this user-agent)
-  const urlMatch = css.match(/src:\s*url\(([^)]+)\)/);
-  if (!urlMatch) throw new Error("Could not extract font URL from Google Fonts CSS");
-
-  const fontResp = await fetch(urlMatch[1]);
-  fontCache = await fontResp.arrayBuffer();
-  return fontCache;
-}
+// Inter liegt lokal unter OFL (src/og/fonts/OFL.txt), der Build braucht kein Netz.
+const FONT_PATH = "src/og/fonts/Inter-Bold.ttf";
 
 async function loadPortraitBase64(): Promise<string | null> {
   if (!siteConfig.og.portrait) return null;
@@ -68,7 +43,7 @@ export async function generateOgImage({
   title,
   description,
 }: OgImageOptions): Promise<Buffer> {
-  const font = await loadFont();
+  const font = fs.readFileSync(path.resolve(FONT_PATH));
   const portrait = await loadPortraitBase64();
   const accentColor = siteConfig.branding.colors.accent;
   const domain = siteConfig.domain.replace("https://", "").replace("http://", "");

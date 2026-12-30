@@ -7,12 +7,10 @@ on:
 
 # Dieses Repo ist eine Klon-Vorlage ohne eigene Domain und wird deshalb nicht
 # ausgeliefert (Ticket A-260903-template-deploy-dauerhaft-rot). Der Workflow prüft
-# nur noch, dass das Template baut.
+# nur, dass das Template baut und die Tests bestehen.
 #
-# Ein Klon MIT eigener Domain trägt seinen Deploy hier ein: lftp mirror mit
-# --parallel=10 nach .claude/rules/astro-ftp-deploy.md (ASTRO-FTP-001), danach den
-# Post-Deploy-Link-Check "node scripts/check-links.mjs". Das Script bleibt dafür im
-# Repo erhalten. Referenz-Pipeline: poliSYS-de/arztbesuche-showcase.
+# Ein Klon MIT eigener Domain ergänzt seinen Deploy nach der Anleitung im README,
+# Abschnitt "Deploy im Klon".
 
 # Nur ein Lauf dieses Repos gleichzeitig (T-SW-260828-deploy-concurrency-timeout).
 # Die Gruppe gilt pro Repository: dieselbe Kennung in getrennten Repos kollidiert nicht.
@@ -43,3 +41,6 @@ jobs:
 
       - name: Build Astro Site
         run: npm run build
+
+      - name: Test
+        run: npm test

@@ -72,7 +72,7 @@ async function main() {
 
   // --- favicon.svg bleibt unverändert ---
   console.log('');
-  console.log('favicon.svg  unveraendert (Single Source)');
+  console.log('favicon.svg  unverändert (Single Source)');
   console.log('');
   console.log('Fertig. Alle 4 Favicon-Dateien liegen in public/');
 }

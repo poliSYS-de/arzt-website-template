@@ -2,7 +2,7 @@
 title: "Akupunktur"
 description: "Traditionelle chinesische Medizin als Ergänzung zur schulmedizinischen Behandlung."
 image: "/images/schwerpunkte/akupunktur.webp"
-image_alt: "Akupunkturbehandlung — Nadeln auf Meridianlinie"
+image_alt: "Akupunkturbehandlung - Nadeln auf Meridianlinie"
 order: 2
 ---
 
@@ -12,15 +12,15 @@ Die Akupunktur ist eine bewährte Methode der traditionellen chinesischen Medizi
 
 ## Anwendungsgebiete
 
-- **Schmerztherapie** — Rücken, Kopf, Gelenke, Migräne
-- **Allergien** — Heuschnupfen, Nahrungsmittelunverträglichkeiten
-- **Stressbedingte Beschwerden** — Schlafstörungen, innere Unruhe
-- **Magen-Darm-Beschwerden** — Reizdarmsyndrom, Übelkeit
+- **Schmerztherapie** - Rücken, Kopf, Gelenke, Migräne
+- **Allergien** - Heuschnupfen, Nahrungsmittelunverträglichkeiten
+- **Stressbedingte Beschwerden** - Schlafstörungen, innere Unruhe
+- **Magen-Darm-Beschwerden** - Reizdarmsyndrom, Übelkeit
 - **Unterstützung bei chronischen Erkrankungen**
 
 ## Ablauf einer Behandlung
 
-Eine Akupunktursitzung dauert in der Regel 20–30 Minuten. Die Nadeln werden an individuell ausgewählten Punkten gesetzt und verbleiben dort für die Dauer der Sitzung. Die meisten Patienten empfinden die Behandlung als entspannend.
+Eine Akupunktursitzung dauert in der Regel 20-30 Minuten. Die Nadeln werden an individuell ausgewählten Punkten gesetzt und verbleiben dort für die Dauer der Sitzung. Die meisten Patienten empfinden die Behandlung als entspannend.
 
 ## Qualifikation
 

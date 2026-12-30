@@ -7,15 +7,15 @@
   Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
 
-# Directory Index (Astro SSG: /seite/ → /seite/index.html)
+# Directory Index (Astro SSG: /seite/ nach /seite/index.html)
 DirectoryIndex index.html
 
-# Clean URLs: /seite → /seite/ (Trailing Slash)
+# Clean URLs: /seite nach /seite/ (Trailing Slash)
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
 
-  # Verzeichnisse ohne Trailing Slash → Redirect mit Slash
+  # Verzeichnisse ohne Trailing Slash nach Redirect mit Slash
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteCond %{REQUEST_URI} !/$
   RewriteRule ^(.*)$ $1/ [L,R=301]
