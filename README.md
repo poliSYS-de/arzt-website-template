@@ -18,8 +18,8 @@ npm run dev     # OG-Bilder dort nur nach vorherigem "npm run og:images"
 ```
 
 Die OG-Bilder liegen nicht in Git. Ihre Liste steht in `src/og/pages.ts`; eine neue Seite braucht
-dort einen Eintrag, Schwerpunkte kommen automatisch dazu. Der Build lädt für die Bilder die
-Schrift Inter von Google Fonts, wenn `public/fonts/inter-700.ttf` fehlt.
+dort einen Eintrag, Schwerpunkte kommen automatisch dazu. Die Schrift Inter liegt samt Lizenz (OFL)
+unter `src/og/fonts/`; der Build lädt keine externen Schriften.
 
 ## Deploy im Klon
 
