@@ -34,6 +34,11 @@ async function loadPortraitBase64(): Promise<string | null> {
   }
 }
 
+// Kürzt auf höchstens maxLen Zeichen, die drei Punkte zählen mit.
+export function kuerze(text: string, maxLen: number): string {
+  return text.length > maxLen ? text.slice(0, maxLen - 3) + "..." : text;
+}
+
 interface OgImageOptions {
   title: string;
   description: string;
@@ -48,19 +53,8 @@ export async function generateOgImage({
   const accentColor = siteConfig.branding.colors.accent;
   const domain = siteConfig.domain.replace("https://", "").replace("http://", "");
 
-  // Truncate long descriptions
-  const maxDescLen = 120;
-  const desc =
-    description.length > maxDescLen
-      ? description.slice(0, maxDescLen - 1) + "\u2026"
-      : description;
-
-  // Truncate long titles
-  const maxTitleLen = 60;
-  const displayTitle =
-    title.length > maxTitleLen
-      ? title.slice(0, maxTitleLen - 1) + "\u2026"
-      : title;
+  const desc = kuerze(description, 120);
+  const displayTitle = kuerze(title, 60);
 
   const svg = await satori(
     {
