@@ -8,7 +8,7 @@
 
 ## Lokal arbeiten
 
-Node 22, wie im Workflow.
+Node 22.23.4 oder neuer aus der 22er-Linie, wie im Workflow.
 
 ```bash
 npm ci
